@@ -12,13 +12,15 @@ A personal portfolio website created as part of an academic assignment. It showc
 - Project cards with repository links and technology badges.
 - Skills section organized into categories.
 - Contact links to GitHub, Telegram, and email.
+- A shared illustrated word board at `/magic`. Visitors can view it, and each user who signs in with Yandex ID can leave and edit one word.
 
 ## Technologies
 
 - **HTML5** — page structure and semantic markup.
 - **Tailwind CSS** — utility-first styling.
 - **CSS3** — component styling, responsive design, animations, and color themes.
-- **GitHub Pages** — website hosting.
+- **Flask** — portfolio server, Yandex ID sign-in, and board API.
+- **SQLite** — shared word storage.
 
 ## Projects
 
@@ -44,7 +46,11 @@ The portfolio currently features the following projects:
 │       ├── grid.svg
 │       └── photo.jpg
 ├── css/
-│   └── style.css
+├── js/
+├── templates/
+├── app.py
+├── word_board.py
+├── requirements.txt
 ├── index.html
 ├── LICENSE
 └── README.md
@@ -52,39 +58,26 @@ The portfolio currently features the following projects:
 
 ## Running Locally
 
-To run the website locally:
+From the project directory, create a Python environment, install dependencies, and start Flask.
 
-1. Clone the repository:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m flask --app app run
+```
 
-   ```bash
-   git clone https://github.com/Iseyne/web-portfolio.git
-   ```
+Open [the portfolio](http://localhost:5000/) or [the word board](http://localhost:5000/magic). The portfolio loads Tailwind CSS from its CDN. The board updates from Flask every 2.5 seconds and stores its words in `instance/words.sqlite3`.
 
-2. Navigate to the project directory:
+### Enabling Yandex ID
 
-   ```bash
-   cd web-portfolio
-   ```
-
-3. Start a local HTTP server:
-
-   ```bash
-   python3 -m http.server 8000
-   ```
-
-4. Open the following address in your browser:
-
-   ```text
-   http://localhost:8000
-   ```
-
-An internet connection is required to load Tailwind CSS from its CDN.
+1. [Register a web app for authentication](https://yandex.ru/dev/id/doc/ru/register-auth) with Yandex. Add the `login:info` permission and set the Redirect URI to `http://localhost:5000/auth/yandex/callback` for local use.
+2. Run `cp .env.example .env` and fill in `YANDEX_CLIENT_ID` and `YANDEX_CLIENT_SECRET`. Generate the value for `SECRET_KEY` with `python -c "import secrets; print(secrets.token_hex(32))"`.
+3. Restart Flask and use `http://localhost:5000` in the browser so that the host matches the callback. Open `/magic` and sign in to add a word.
 
 ## Deployment
 
-The website is hosted using GitHub Pages.
-
-**Live website:** https://iseyne.github.io/web-portfolio/
+The [GitHub Pages portfolio](https://iseyne.github.io/web-portfolio/) is a static version. The interactive board needs a Flask host with persistent storage for `instance/`. When deploying it, set the same public HTTPS callback URL in Yandex and `YANDEX_REDIRECT_URI`.
 
 ---
 
