@@ -96,7 +96,7 @@ def is_color(value):
 def save_word():
     account_id = session.get("account_id")
     if account_id is None:
-        return jsonify(error="Войди через Яндекс ID, чтобы сохранить слово."), 401
+        return jsonify(error="Войди в аккаунт, чтобы сохранить слово."), 401
     require_csrf(request.headers.get("X-CSRF-Token"))
 
     data = request.get_json(silent=True)
