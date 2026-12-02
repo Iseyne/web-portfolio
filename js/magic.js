@@ -53,8 +53,22 @@ function hideAuthor() {
   if (author.matches(":popover-open")) author.hidePopover();
 }
 
-function showAuthor(sticker) {
-  author.textContent = `Автор: ${sticker.dataset.nickname}`;
+function showAuthors(sticker, event) {
+  const hits = event.detail === 0 ? [sticker] : document
+    .elementsFromPoint(event.clientX, event.clientY)
+    .filter((element) => element.classList.contains("sticker--saved") && layer.contains(element));
+
+  if (hits.length > 1) {
+    const list = document.createElement("ul");
+    for (const hit of hits) {
+      const item = document.createElement("li");
+      item.textContent = `${hit.textContent} — ${hit.dataset.nickname}`;
+      list.append(item);
+    }
+    author.replaceChildren("Слова в этой точке", list);
+  } else {
+    author.textContent = `Автор: ${sticker.dataset.nickname}`;
+  }
   if (!author.matches(":popover-open")) author.showPopover();
 
   const anchor = sticker.getBoundingClientRect();
@@ -62,8 +76,9 @@ function showAuthor(sticker) {
   const edge = 8;
   const centered = anchor.left + (anchor.width - popup.width) / 2;
   const above = anchor.top - popup.height - edge;
+  const top = above >= edge ? above : anchor.bottom + edge;
   author.style.left = `${Math.max(edge, Math.min(centered, window.innerWidth - popup.width - edge))}px`;
-  author.style.top = `${above >= edge ? above : anchor.bottom + edge}px`;
+  author.style.top = `${Math.max(edge, Math.min(top, window.innerHeight - popup.height - edge))}px`;
 }
 
 function paint() {
@@ -76,11 +91,12 @@ function paint() {
       sticker = document.createElement("button");
       sticker.type = "button";
       sticker.className = "sticker sticker--saved";
-      sticker.addEventListener("click", () => showAuthor(sticker));
+      sticker.addEventListener("click", (event) => showAuthors(sticker, event));
       layer.append(sticker);
       labels.set(word.id, sticker);
     }
     sticker.dataset.nickname = word.nickname;
+    sticker.classList.toggle("sticker--foreign", !word.mine);
     sticker.setAttribute("aria-label", `${word.text} — показать автора`);
     draw(sticker, word);
   }
