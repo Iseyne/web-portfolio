@@ -68,6 +68,7 @@ def create_app(test_config=None):
         return render_template(
             "magic.html",
             signed_in="account_id" in session,
+            yandex_login=session.get("yandex_login"),
             oauth_ready=oauth_ready(),
             csrf=csrf_token() if "account_id" in session else "",
         )
@@ -129,15 +130,19 @@ def create_app(test_config=None):
                 timeout=8,
             )
             profile.raise_for_status()
-            account_id = profile.json()["id"]
+            user_info = profile.json()
+            account_id = user_info["id"]
             if not isinstance(account_id, str) or not account_id:
                 raise ValueError("Invalid Yandex ID")
+            login = user_info.get("login")
         except (requests.RequestException, KeyError, TypeError, ValueError):
             flash("Не удалось войти через Яндекс ID. Попробуй ещё раз.")
             return redirect(url_for("magic"))
 
         session.clear()
         session["account_id"] = account_id
+        if isinstance(login, str) and login.strip():
+            session["yandex_login"] = login
         return redirect(url_for("magic"))
 
     @app.post("/auth/logout")

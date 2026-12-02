@@ -243,7 +243,7 @@ if (form) {
           "Content-Type": "application/json",
           "X-CSRF-Token": form.dataset.csrf,
         },
-        body: JSON.stringify(draft),
+        body: JSON.stringify({ ...draft, publish_login: form.hasAttribute("data-publish-login") }),
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || !result) {

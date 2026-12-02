@@ -58,7 +58,14 @@
       {% endfor %}
 
       {% if signed_in %}
-        <form id="word-form" class="word-editor" data-save-url="{{ url_for('board.save_word') }}" data-csrf="{{ csrf }}" hidden>
+        {% if not yandex_login and oauth_ready %}
+          <p class="magic-hint"><a href="{{ url_for('yandex_login') }}">Войди через Яндекс ID ещё раз</a>, чтобы подписать слово своим логином.</p>
+        {% endif %}
+        <form id="word-form" class="word-editor" data-save-url="{{ url_for('board.save_word') }}" data-csrf="{{ csrf }}"
+              {% if yandex_login %}data-publish-login{% endif %} hidden>
+          {% if yandex_login %}
+            <p id="public-login-note" class="magic-hint">При сохранении твой логин Яндекса <strong>{{ yandex_login }}</strong> будет виден всем посетителям холста.</p>
+          {% endif %}
           <fieldset disabled>
             <div class="word-editor__field">
               <label for="word">Твоё слово</label>
@@ -85,7 +92,7 @@
               <button id="toggle-background" class="magic-button magic-button--secondary" type="button" aria-pressed="false">Прозрачный фон</button>
             </div>
             <div class="magic-actions">
-              <button id="save-word" class="magic-button" type="submit">Оставить слово</button>
+              <button id="save-word" class="magic-button" type="submit"{% if yandex_login %} aria-describedby="public-login-note"{% endif %}>Оставить слово</button>
               <button id="cancel-word" class="magic-button magic-button--secondary" type="button" hidden>Отмена</button>
             </div>
           </fieldset>

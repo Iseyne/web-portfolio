@@ -41,6 +41,8 @@ def init_board(app):
         for name, definition in STYLE_COLUMNS.items():
             if name not in columns:
                 connection.execute(f"ALTER TABLE words ADD COLUMN {name} {definition}")
+        if "author_login" not in columns:
+            connection.execute("ALTER TABLE words ADD COLUMN author_login TEXT")
         if "background_color" not in columns:
             connection.execute("""
                 UPDATE words SET background_color = CASE
@@ -66,7 +68,7 @@ def public_word(row, account_id):
         "x": row["x"],
         "y": row["y"],
         "angle": row["angle"],
-        "nickname": f"Участник-{row['id'][:8].upper()}",
+        "nickname": row["author_login"] or f"Участник-{row['id'][:8].upper()}",
         "font_size": row["font_size"],
         "text_color": row["text_color"],
         "background_color": row["background_color"],
@@ -120,20 +122,24 @@ def save_word():
     if not is_color(text_color) or (background_color is not None and not is_color(background_color)):
         return jsonify(error="Выбери цвет текста и фона в редакторе."), 400
 
+    author_login = session.get("yandex_login") if data.get("publish_login") is True else None
     with closing(connect_board()) as connection, connection:
         word = connection.execute(
             """
-            INSERT INTO words (account_id, id, text, x, y, angle, font_size, text_color, background_color)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO words (
+                account_id, id, text, x, y, angle, font_size, text_color, background_color, author_login
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(account_id) DO UPDATE SET
                 text = excluded.text, x = excluded.x, y = excluded.y, angle = excluded.angle,
+                author_login = COALESCE(excluded.author_login, words.author_login),
                 font_size = CASE WHEN ? THEN excluded.font_size ELSE words.font_size END,
                 text_color = CASE WHEN ? THEN excluded.text_color ELSE words.text_color END,
                 background_color = CASE WHEN ? THEN excluded.background_color ELSE words.background_color END
             RETURNING *
             """,
             (
-                account_id, uuid4().hex, text, x, y, angle, font_size, text_color, background_color,
+                account_id, uuid4().hex, text, x, y, angle, font_size, text_color, background_color, author_login,
                 *[name in data for name in STYLE_COLUMNS],
             ),
         ).fetchone()
