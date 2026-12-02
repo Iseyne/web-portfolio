@@ -3,23 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f2e7">
   <title>Одно слово · Iseyne</title>
+  <link rel="icon" href="{{ url_for('assets', filename='icons/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('styles', filename='magic.css') }}">
+  <script src="{{ url_for('scripts', filename='magic.js') }}" defer></script>
 </head>
 <body>
-  <a href="{{ url_for('index') }}">Портфолио</a>
-  <h1>Одно слово</h1>
-  {% for message in get_flashed_messages() %}
-    <p role="status">{{ message }}</p>
-  {% endfor %}
-  {% if signed_in %}
-    <form method="post" action="{{ url_for('logout') }}">
-      <input type="hidden" name="csrf" value="{{ csrf }}">
-      <button type="submit">Выйти</button>
-    </form>
-  {% elif oauth_ready %}
-    <a href="{{ url_for('yandex_login') }}">Войти через Яндекс ID</a>
-  {% else %}
-    <p>Вход через Яндекс ID пока не настроен.</p>
-  {% endif %}
+  <header class="masthead">
+    <a class="brand" href="{{ url_for('index') }}">Iseyne<span>.</span></a>
+    <a class="text-link" href="{{ url_for('index') }}">Портфолио</a>
+  </header>
+
+  <main class="layout">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Одно<br class="title-break"> слово<span>.</span></h1>
+      <p class="lead">Общая поляна, где каждый может оставить одно слово.</p>
+      {% for message in get_flashed_messages() %}
+        <p class="notice" role="status">{{ message }}</p>
+      {% endfor %}
+
+      {% if signed_in %}
+        <form id="word-form" data-save-url="{{ url_for('board.save_word') }}" data-csrf="{{ csrf }}">
+          <fieldset disabled>
+            <label for="word">Твоё слово</label>
+            <input id="word" name="word" type="text" autocomplete="off" placeholder="Например, уют" required>
+            <p class="hint">До 24 символов. Нажми на поляну или перетащи слово.</p>
+            <label class="angle-label" for="angle">Поворот <output id="angle-value" for="angle">0°</output></label>
+            <input id="angle" name="angle" type="range" min="-180" max="180" value="0">
+            <button class="button" type="submit">Оставить слово</button>
+          </fieldset>
+          <p id="word-status" class="hint" role="status"></p>
+        </form>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="text-link logout" type="submit">Выйти</button>
+        </form>
+      {% elif oauth_ready %}
+        <a class="button" href="{{ url_for('yandex_login') }}">Войти через Яндекс ID</a>
+        <p class="hint">Твоё слово будет видно всем на холсте.</p>
+      {% else %}
+        <p class="notice">Вход через Яндекс ID пока не настроен.</p>
+      {% endif %}
+      <noscript><p class="notice">Включи JavaScript, чтобы открыть общий холст.</p></noscript>
+    </section>
+
+    <figure class="scene">
+      <div class="board{% if signed_in %} board--editable{% endif %}" data-words-url="{{ url_for('board.list_words') }}">
+        <img class="board__image" src="{{ url_for('assets', filename='images/word-clearing.webp') }}" width="1536" height="1024"
+             alt="Лесная поляна с домиком, деревянной табличкой, прудом, мостиком и камнями." draggable="false">
+        <div class="board__words"></div>
+        {% if signed_in %}
+          <span id="draft" class="sticker sticker--mine" tabindex="0" aria-description="Используй стрелки, чтобы переместить слово." hidden></span>
+        {% endif %}
+      </div>
+      <figcaption class="scene__caption">
+        <span>На поляне <strong id="word-count">…</strong></span>
+        <span id="connection">Загружаем слова…</span>
+      </figcaption>
+    </figure>
+  </main>
 </body>
 </html>

@@ -8,21 +8,12 @@ from urllib.parse import urlencode, urlsplit
 import requests
 from dotenv import load_dotenv
 from flask import (
-    Flask, abort, flash, redirect, render_template, request, send_from_directory,
+    Flask, flash, redirect, render_template, request, send_from_directory,
     session, url_for,
 )
 
-
-def csrf_token():
-    if "csrf_token" not in session:
-        session["csrf_token"] = secrets.token_urlsafe(32)
-    return session["csrf_token"]
-
-
-def require_csrf(token):
-    expected = session.get("csrf_token")
-    if not expected or not token or not secrets.compare_digest(expected.encode(), token.encode()):
-        abort(403)
+from security import csrf_token, require_csrf
+from word_board import init_board
 
 
 def create_app(test_config=None):
@@ -32,6 +23,7 @@ def create_app(test_config=None):
         "YANDEX_REDIRECT_URI", "http://localhost:5000/auth/yandex/callback"
     )
     app.config.from_mapping(
+        WORD_BOARD_DB=os.path.join(app.instance_path, "words.sqlite3"),
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
         YANDEX_CLIENT_ID=os.environ.get("YANDEX_CLIENT_ID"),
         YANDEX_CLIENT_SECRET=os.environ.get("YANDEX_CLIENT_SECRET"),
@@ -42,6 +34,7 @@ def create_app(test_config=None):
     )
     if test_config:
         app.config.update(test_config)
+    init_board(app)
 
     def oauth_ready():
         return bool(app.config["YANDEX_CLIENT_ID"] and app.config["YANDEX_CLIENT_SECRET"])
@@ -65,6 +58,10 @@ def create_app(test_config=None):
     @app.get("/css/<path:filename>")
     def styles(filename):
         return send_from_directory(os.path.join(app.root_path, "css"), filename)
+
+    @app.get("/js/<path:filename>")
+    def scripts(filename):
+        return send_from_directory(os.path.join(app.root_path, "js"), filename)
 
     @app.get("/magic")
     def magic():
