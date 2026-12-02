@@ -41,10 +41,13 @@
           <p>Общая поляна, где каждый может оставить одно слово.</p>
         </div>
         {% if signed_in %}
-          <form method="post" action="{{ url_for('logout') }}">
-            <input type="hidden" name="csrf" value="{{ csrf }}">
-            <button class="magic-button magic-button--secondary" type="submit">Выйти</button>
-          </form>
+          <div class="magic-actions">
+            <button id="edit-word" class="magic-button" type="button" aria-controls="word-form" hidden>Редактировать слово</button>
+            <form method="post" action="{{ url_for('logout') }}">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <button class="magic-button magic-button--secondary" type="submit">Выйти</button>
+            </form>
+          </div>
         {% elif oauth_ready %}
           <a class="magic-button" href="{{ url_for('yandex_login') }}">Войти через Яндекс ID</a>
         {% endif %}
@@ -55,7 +58,7 @@
       {% endfor %}
 
       {% if signed_in %}
-        <form id="word-form" class="word-editor" data-save-url="{{ url_for('board.save_word') }}" data-csrf="{{ csrf }}">
+        <form id="word-form" class="word-editor" data-save-url="{{ url_for('board.save_word') }}" data-csrf="{{ csrf }}" hidden>
           <fieldset disabled>
             <div class="word-editor__field">
               <label for="word">Твоё слово</label>
@@ -63,14 +66,32 @@
                      aria-describedby="word-hint" required>
             </div>
             <div class="word-editor__field">
-              <label class="word-editor__angle" for="angle">Поворот <output id="angle-value" for="angle">0°</output></label>
+              <label class="word-editor__range" for="angle">Поворот <output id="angle-value" for="angle">0°</output></label>
               <input id="angle" name="angle" type="range" min="-180" max="180" value="0">
             </div>
-            <button class="magic-button" type="submit">Оставить слово</button>
+            <div class="word-editor__field">
+              <label class="word-editor__range" for="font-size">Размер <output id="size-value" for="font-size">22</output></label>
+              <input id="font-size" name="font_size" type="range" min="12" max="48" value="22">
+            </div>
+            <div class="word-editor__colors">
+              <div>
+                <label for="text-color">Цвет текста</label>
+                <input id="text-color" name="text_color" type="color" value="#242f23">
+              </div>
+              <div>
+                <label for="background-color">Цвет фона</label>
+                <input id="background-color" name="background_color" type="color" value="#fff3cc">
+              </div>
+              <button id="toggle-background" class="magic-button magic-button--secondary" type="button" aria-pressed="false">Прозрачный фон</button>
+            </div>
+            <div class="magic-actions">
+              <button id="save-word" class="magic-button" type="submit">Оставить слово</button>
+              <button id="cancel-word" class="magic-button magic-button--secondary" type="button" hidden>Отмена</button>
+            </div>
           </fieldset>
           <p id="word-hint" class="magic-hint">До 24 символов. Нажми на поляну или перетащи слово.</p>
-          <p id="word-status" class="magic-hint" role="status"></p>
         </form>
+        <p id="word-status" class="magic-hint" role="status"></p>
       {% elif not oauth_ready %}
         <p class="magic-notice">Холст открыт для просмотра. Вход через Яндекс ID пока недоступен.</p>
       {% endif %}
@@ -82,15 +103,16 @@
         <span>Слов на поляне <strong id="word-count">…</strong></span>
         <span id="connection">Загружаем слова…</span>
       </figcaption>
-      <div class="board{% if signed_in %} board--editable{% endif %}" data-words-url="{{ url_for('board.list_words') }}">
+      <div class="board" data-words-url="{{ url_for('board.list_words') }}">
         <img class="board__image" src="{{ url_for('assets', filename='images/word-clearing.webp') }}" width="1536" height="1024"
              alt="Лесная поляна с домиком, деревянной табличкой, прудом, мостиком и камнями." draggable="false">
         <div class="board__words"></div>
         {% if signed_in %}
-          <span id="draft" class="sticker sticker--mine" tabindex="0" aria-description="Используй стрелки, чтобы переместить слово." hidden></span>
+          <span id="draft" class="sticker sticker--draft" tabindex="0" aria-description="Используй стрелки, чтобы переместить слово." hidden></span>
         {% endif %}
       </div>
     </figure>
   </main>
+  <div id="word-author" class="word-author" popover role="status"></div>
 </body>
 </html>

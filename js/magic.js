@@ -6,81 +6,147 @@ const connection = document.querySelector("#connection");
 const status = document.querySelector("#word-status");
 const text = form?.elements.word;
 const angle = form?.elements.angle;
-const save = form?.querySelector("button");
+const fontSize = form?.elements.font_size;
+const textColor = form?.elements.text_color;
+const backgroundColor = form?.elements.background_color;
+const backgroundToggle = document.querySelector("#toggle-background");
+const edit = document.querySelector("#edit-word");
+const save = document.querySelector("#save-word");
+const cancel = document.querySelector("#cancel-word");
 const fields = form?.querySelector("fieldset");
 const angleValue = document.querySelector("#angle-value");
+const sizeValue = document.querySelector("#size-value");
 const draftSticker = document.querySelector("#draft");
+const author = document.querySelector("#word-author");
 const labels = new Map();
 
-let draft = { text: "", x: 50, y: 50, angle: 0 };
+let words = [];
+let savedWord = null;
+let draft = null;
 let initialized = false;
 let saving = false;
-let dirty = false;
-let revision = 0;
+let refreshNumber = 0;
 let drag = null;
 
 function draw(sticker, word) {
+  sticker.textContent = word.text;
   sticker.style.left = `${word.x}%`;
   sticker.style.top = `${word.y}%`;
   sticker.style.setProperty("--angle", `${word.angle}deg`);
+  sticker.style.setProperty("--font-size", word.font_size);
+  sticker.style.setProperty("--text-color", word.text_color);
+  sticker.style.setProperty("--sticker-color", word.background_color ?? "transparent");
+  sticker.classList.toggle("sticker--transparent", word.background_color === null);
 }
 
 function drawDraft() {
   draw(draftSticker, draft);
-  draftSticker.textContent = draft.text;
   draftSticker.hidden = !draft.text;
-  angle.value = draft.angle;
   angleValue.textContent = `${draft.angle}°`;
+  sizeValue.textContent = draft.font_size;
+  const transparent = draft.background_color === null;
+  backgroundToggle.setAttribute("aria-pressed", String(transparent));
+  backgroundColor.disabled = transparent;
 }
 
-function paint(words) {
-  const others = new Set();
+function hideAuthor() {
+  if (author.matches(":popover-open")) author.hidePopover();
+}
+
+function showAuthor(sticker) {
+  author.textContent = `Автор: ${sticker.dataset.nickname}`;
+  if (!author.matches(":popover-open")) author.showPopover();
+
+  const anchor = sticker.getBoundingClientRect();
+  const popup = author.getBoundingClientRect();
+  const edge = 8;
+  const centered = anchor.left + (anchor.width - popup.width) / 2;
+  const above = anchor.top - popup.height - edge;
+  author.style.left = `${Math.max(edge, Math.min(centered, window.innerWidth - popup.width - edge))}px`;
+  author.style.top = `${above >= edge ? above : anchor.bottom + edge}px`;
+}
+
+function paint() {
+  const visible = new Set();
   for (const word of words) {
-    if (word.mine && form) continue;
-    others.add(word.id);
+    if (word.mine && draft) continue;
+    visible.add(word.id);
     let sticker = labels.get(word.id);
     if (!sticker) {
-      sticker = document.createElement("span");
-      sticker.className = "sticker";
-      sticker.dataset.color = parseInt(word.id.slice(0, 2), 16) % 4;
+      sticker = document.createElement("button");
+      sticker.type = "button";
+      sticker.className = "sticker sticker--saved";
+      sticker.addEventListener("click", () => showAuthor(sticker));
       layer.append(sticker);
       labels.set(word.id, sticker);
     }
-    sticker.textContent = word.text;
+    sticker.dataset.nickname = word.nickname;
+    sticker.setAttribute("aria-label", `${word.text} — показать автора`);
     draw(sticker, word);
   }
   for (const [id, sticker] of labels) {
-    if (others.has(id)) continue;
+    if (visible.has(id)) continue;
     sticker.remove();
     labels.delete(id);
   }
   count.textContent = words.length;
 }
 
+function startEditing() {
+  hideAuthor();
+  draft = savedWord ? { ...savedWord } : {
+    text: "",
+    x: 50,
+    y: 50,
+    angle: 0,
+    font_size: Number(fontSize.defaultValue),
+    text_color: textColor.defaultValue,
+    background_color: backgroundColor.defaultValue,
+  };
+  text.value = draft.text;
+  angle.value = draft.angle;
+  fontSize.value = draft.font_size;
+  textColor.value = draft.text_color;
+  backgroundColor.value = draft.background_color ?? backgroundColor.defaultValue;
+  save.textContent = savedWord ? "Сохранить изменения" : "Оставить слово";
+  cancel.hidden = !savedWord;
+  edit.hidden = true;
+  form.hidden = false;
+  fields.disabled = false;
+  status.textContent = "";
+  drawDraft();
+  paint();
+}
+
+function endEditing() {
+  draft = null;
+  form.hidden = true;
+  draftSticker.hidden = true;
+  edit.hidden = false;
+  paint();
+  edit.focus({ preventScroll: true });
+}
+
 async function refreshBoard() {
   if (saving) return;
-  const before = revision;
+  const current = ++refreshNumber;
   try {
     const response = await fetch(board.dataset.wordsUrl);
     if (!response.ok) throw new Error();
-    const words = await response.json();
-    if (before !== revision) return;
+    const latest = await response.json();
+    if (current !== refreshNumber) return;
 
-    paint(words);
-    if (form && !dirty) {
-      const mine = words.find((word) => word.mine);
-      if (mine) {
-        draft = mine;
-        text.value = mine.text;
-        save.textContent = "Сохранить изменения";
-      }
+    words = latest;
+    savedWord = words.find((word) => word.mine) ?? null;
+    if (form && !initialized) {
       initialized = true;
-      fields.disabled = false;
-      drawDraft();
+      if (savedWord) edit.hidden = false;
+      else startEditing();
     }
+    paint();
     connection.textContent = "Обновляется автоматически";
   } catch {
-    connection.textContent = "Связь потеряна. Повторяем…";
+    if (current === refreshNumber) connection.textContent = "Связь потеряна. Повторяем…";
   }
 }
 
@@ -96,35 +162,50 @@ function position(event) {
   };
 }
 
+window.addEventListener("scroll", hideAuthor, { passive: true });
+window.addEventListener("resize", hideAuthor);
+
 if (form) {
-  text.addEventListener("input", () => {
-    dirty = true;
+  edit.addEventListener("click", () => {
+    startEditing();
+    text.focus();
+  });
+  cancel.addEventListener("click", () => {
+    status.textContent = "";
+    endEditing();
+  });
+
+  form.addEventListener("input", () => {
     draft.text = text.value.trim();
-    drawDraft();
-  });
-
-  angle.addEventListener("input", () => {
-    dirty = true;
     draft.angle = Number(angle.value);
+    draft.font_size = Number(fontSize.value);
+    draft.text_color = textColor.value;
+    if (draft.background_color !== null) draft.background_color = backgroundColor.value;
     drawDraft();
   });
 
-  board.addEventListener("pointerdown", (event) => {
-    if (!draft.text || saving || drag || event.button !== 0) return;
-    dirty = true;
+  backgroundToggle.addEventListener("click", () => {
+    draft.background_color = draft.background_color === null ? backgroundColor.value : null;
+    drawDraft();
+  });
+
+  board.addEventListener("click", (event) => {
+    if (!draft?.text || saving || event.target.closest(".sticker")) return;
     const point = position(event);
-    if (event.target !== draftSticker) {
-      draft.x = clamp(point.x);
-      draft.y = clamp(point.y);
-      drawDraft();
-      return;
-    }
+    draft.x = clamp(point.x);
+    draft.y = clamp(point.y);
+    drawDraft();
+  });
+
+  draftSticker.addEventListener("pointerdown", (event) => {
+    if (saving || drag || event.button !== 0) return;
+    const point = position(event);
     drag = { id: event.pointerId, x: draft.x - point.x, y: draft.y - point.y };
     draftSticker.setPointerCapture(event.pointerId);
   });
 
   draftSticker.addEventListener("pointermove", (event) => {
-    if (drag?.id !== event.pointerId) return;
+    if (!draft || saving || drag?.id !== event.pointerId) return;
     const point = position(event);
     draft.x = clamp(point.x + drag.x);
     draft.y = clamp(point.y + drag.y);
@@ -137,7 +218,6 @@ if (form) {
     const offset = offsets[event.key];
     if (!offset || saving) return;
     event.preventDefault();
-    dirty = true;
     draft.x = clamp(draft.x + offset[0]);
     draft.y = clamp(draft.y + offset[1]);
     drawDraft();
@@ -145,7 +225,7 @@ if (form) {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (saving || !initialized) return;
+    if (!draft || saving) return;
     if (!/^\S{1,24}$/u.test(draft.text)) {
       status.textContent = "Введи одно слово до 24 символов без пробелов.";
       text.focus();
@@ -153,7 +233,7 @@ if (form) {
     }
 
     saving = true;
-    revision += 1;
+    refreshNumber += 1;
     fields.disabled = true;
     status.textContent = "Сохраняем…";
     try {
@@ -165,23 +245,23 @@ if (form) {
         },
         body: JSON.stringify(draft),
       });
-      if (!response.ok) {
-        const result = await response.json().catch(() => null);
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result) {
         status.textContent = result?.error || "Не удалось сохранить слово. Попробуй ещё раз.";
         return;
       }
-      const result = await response.json();
-      draft = result;
-      dirty = false;
-      drawDraft();
-      save.textContent = "Сохранить изменения";
+
+      const index = words.findIndex((word) => word.id === result.id);
+      if (index === -1) words.push(result);
+      else words[index] = result;
+      savedWord = result;
       status.textContent = "Слово сохранено и видно всем.";
+      endEditing();
     } catch {
       status.textContent = "Не удалось сохранить слово. Попробуй ещё раз.";
     } finally {
       saving = false;
       fields.disabled = false;
-      await refreshBoard();
     }
   });
 }
