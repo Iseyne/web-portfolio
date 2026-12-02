@@ -96,7 +96,6 @@ function paint() {
       labels.set(word.id, sticker);
     }
     sticker.dataset.nickname = word.nickname;
-    sticker.classList.toggle("sticker--foreign", !word.mine);
     sticker.setAttribute("aria-label", `${word.text} — показать автора`);
     draw(sticker, word);
   }
