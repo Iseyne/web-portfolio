@@ -7,3 +7,8 @@ Desktop.ini
 *.bak
 *.swp
 *~
+
+.venv/
+__pycache__/
+.env
+instance/
