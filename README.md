@@ -12,14 +12,14 @@ A personal portfolio website created as part of an academic assignment. It showc
 - Project cards with repository links and technology badges.
 - Skills section organized into categories.
 - Contact links to GitHub, Telegram, and email.
-- A shared illustrated word board at `/magic`. Visitors can view it, and each user who signs in with Yandex ID can leave and edit one word.
+- A shared illustrated word board at `/magic`. Visitors can view it, and each Yandex ID or VK ID account can leave and edit one word.
 
 ## Technologies
 
 - **HTML5** — page structure and semantic markup.
 - **Tailwind CSS** — utility-first styling.
 - **CSS3** — component styling, responsive design, animations, and color themes.
-- **Flask** — portfolio server, Yandex ID sign-in, and board API.
+- **Flask** — portfolio server, Yandex ID and VK ID sign-in, and board API.
 - **SQLite** — shared word storage.
 
 ## Projects
@@ -75,9 +75,17 @@ Open [the portfolio](http://localhost:5000/) or [the word board](http://localhos
 2. Run `cp .env.example .env` and fill in `YANDEX_CLIENT_ID` and `YANDEX_CLIENT_SECRET`. Generate the value for `SECRET_KEY` with `python -c "import secrets; print(secrets.token_hex(32))"`.
 3. Restart Flask and use `http://localhost:5000` in the browser so that the host matches the callback. Open `/magic` and sign in to add a word.
 
+### Enabling VK ID
+
+1. Create a web app in the [VK ID dashboard](https://id.vk.ru/about/business/go). Copy its numeric App ID to `VK_CLIENT_ID` in your existing `.env`.
+2. Register a base domain and trusted callback in VK ID, then set `VK_REDIRECT_URI` to the exact callback URL. For HTTPS hosting, use the public origin and the path `/auth/vk/callback`. For local testing, try the base domain `localhost` and the callback `http://localhost/auth/vk/callback` with the app served on port 80. The browser must use the same origin as the callback. To test both providers on that origin, register matching callback URLs for both.
+3. Restart Flask. The VK ID button appears on `/magic` once `VK_CLIENT_ID` is set. This integration uses PKCE with no client secret and requests no additional email or phone permissions.
+
+VK and Yandex sign-ins are separate accounts on the board. A VK word uses a board-generated author alias.
+
 ## Deployment
 
-The [GitHub Pages portfolio](https://iseyne.github.io/web-portfolio/) is a static version. The interactive board needs a Flask host with persistent storage for `instance/`. When deploying it, set the same public HTTPS callback URL in Yandex and `YANDEX_REDIRECT_URI`.
+The [GitHub Pages portfolio](https://iseyne.github.io/web-portfolio/) is a static version. The interactive board needs a Flask host with persistent storage for `instance/`. For each enabled sign-in provider, register its public HTTPS callback URL and set the matching `YANDEX_REDIRECT_URI` or `VK_REDIRECT_URI`.
 
 ---
 
