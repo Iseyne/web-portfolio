@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f2e7">
-  <title>Одно слово · Iseyne</title>
+  <title>Прикольное · Iseyne</title>
   <link rel="icon" href="{{ url_for('assets', filename='icons/favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('styles', filename='magic.css') }}">
   <script src="{{ url_for('scripts', filename='magic.js') }}" defer></script>
@@ -17,7 +17,7 @@
 
   <main class="layout">
     <section class="intro" aria-labelledby="title">
-      <h1 id="title">Одно<br class="title-break"> слово<span>.</span></h1>
+      <h1 id="title">Прикольное<span>.</span></h1>
       <p class="lead">Общая поляна, где каждый может оставить одно слово.</p>
       {% for message in get_flashed_messages() %}
         <p class="notice" role="status">{{ message }}</p>

@@ -64,10 +64,12 @@ h1 span { color: var(--accent); }
   margin-block: clamp(1.5rem, 6vw, 5rem);
 }
 
+.intro { container-type: inline-size; }
+
 h1 {
   margin: 0;
-  font: 700 clamp(3.2rem, 6vw, 6.25rem)/.87 Georgia, serif;
-  letter-spacing: -.075em;
+  font: 700 clamp(2rem, 15cqi, 4rem)/1 Georgia, serif;
+  letter-spacing: -.065em;
 }
 
 .lead {
@@ -213,7 +215,6 @@ input[type="range"] {
 
 @media (max-width: 760px) {
   .layout { grid-template-columns: 1fr; }
-  .title-break { display: none; }
   .lead { max-width: none; }
   #word-form { max-width: 24rem; }
 }

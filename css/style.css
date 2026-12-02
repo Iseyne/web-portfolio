@@ -244,6 +244,67 @@ label:has(#theme-toggle:checked) img[src*="moon"] {
   color: var(--color-primary-hover);
 }
 
+.site-header__nav .site-header__magic {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.3em;
+  color: var(--color-primary-hover);
+  font-weight: 650;
+}
+
+.site-header__magic::before,
+.site-header__magic::after {
+  position: absolute;
+  width: 0.72em;
+  height: 0.72em;
+  background: currentColor;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+
+.site-header__magic::before {
+  top: 0;
+  inset-inline-end: 0;
+}
+
+.site-header__magic::after {
+  bottom: 0;
+  inset-inline-start: 0.1em;
+}
+
+.site-header__magic:is(:hover, :focus-visible) {
+  text-shadow: 0 0 0.5em color-mix(in srgb, currentColor 50%, transparent);
+}
+
+.site-header__magic:is(:hover, :focus-visible)::before,
+.site-header__magic:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-header__magic:is(:hover, :focus-visible)::before {
+    animation: magic-sparkle 950ms ease-in-out infinite alternate;
+  }
+
+  .site-header__magic:is(:hover, :focus-visible)::after {
+    animation: magic-sparkle 950ms 260ms ease-in-out infinite alternate;
+  }
+}
+
+@keyframes magic-sparkle {
+  from {
+    opacity: 0.25;
+    transform: scale(0.55) rotate(-18deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.15) rotate(24deg);
+  }
+}
+
 .site-header__theme {
   display: flex;
   align-items: center;
