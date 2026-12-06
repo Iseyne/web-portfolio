@@ -48,15 +48,8 @@
               <button class="magic-button magic-button--secondary" type="submit">Выйти</button>
             </form>
           </div>
-        {% elif yandex_ready or vk_ready %}
-          <div class="magic-actions">
-            {% if yandex_ready %}
-              <a class="magic-button" href="{{ url_for('yandex_login') }}">Войти через Яндекс ID</a>
-            {% endif %}
-            {% if vk_ready %}
-              <a class="magic-button magic-button--secondary" href="{{ url_for('vk_login') }}">Войти через VK ID</a>
-            {% endif %}
-          </div>
+        {% elif oauth_ready %}
+          <a class="magic-button" href="{{ url_for('yandex_login') }}">Войти через Яндекс ID</a>
         {% endif %}
       </div>
 
@@ -65,7 +58,7 @@
       {% endfor %}
 
       {% if signed_in %}
-        {% if auth_provider == "yandex" and not yandex_login and yandex_ready %}
+        {% if not yandex_login and oauth_ready %}
           <p class="magic-hint"><a href="{{ url_for('yandex_login') }}">Войди через Яндекс ID ещё раз</a>, чтобы подписать слово своим логином.</p>
         {% endif %}
         <form id="word-form" class="word-editor" data-save-url="{{ url_for('board.save_word') }}" data-csrf="{{ csrf }}"
@@ -106,8 +99,8 @@
           <p id="word-hint" class="magic-hint">До 24 символов. Нажми на поляну или перетащи слово.</p>
         </form>
         <p id="word-status" class="magic-hint" role="status"></p>
-      {% elif not (yandex_ready or vk_ready) %}
-        <p class="magic-notice">Холст открыт для просмотра. Вход пока недоступен.</p>
+      {% elif not oauth_ready %}
+        <p class="magic-notice">Холст открыт для просмотра. Вход через Яндекс ID пока недоступен.</p>
       {% endif %}
       <noscript><p class="magic-notice">Включи JavaScript, чтобы увидеть слова на поляне.</p></noscript>
     </section>

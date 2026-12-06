@@ -12,14 +12,14 @@ A personal portfolio website created as part of an academic assignment. It showc
 - Project cards with repository links and technology badges.
 - Skills section organized into categories.
 - Contact links to GitHub, Telegram, and email.
-- A shared illustrated word board at `/magic`. Visitors can view it, and each Yandex ID or VK ID account can leave and edit one word.
+- A shared illustrated word board at `/magic`. Visitors can view it, and each Yandex ID account can leave and edit one word.
 
 ## Technologies
 
 - **HTML5** — page structure and semantic markup.
 - **Tailwind CSS** — utility-first styling.
 - **CSS3** — component styling, responsive design, animations, and color themes.
-- **Flask** — portfolio server, Yandex ID and VK ID sign-in, and board API.
+- **Flask** — portfolio server, Yandex ID sign-in, and board API.
 - **SQLite** — shared word storage.
 
 ## Projects
