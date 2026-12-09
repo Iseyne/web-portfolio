@@ -62,7 +62,7 @@
           <p class="magic-hint"><a href="{{ url_for('yandex_login') }}">Войди через Яндекс ID ещё раз</a>, чтобы подписать слово своим логином.</p>
         {% endif %}
         <form id="word-form" class="word-editor" data-save-url="{{ url_for('board.save_word') }}" data-csrf="{{ csrf }}"
-              {% if yandex_login %}data-publish-login{% endif %} hidden>
+              {% if yandex_login %}data-publish-login{% endif %} novalidate hidden>
           {% if yandex_login %}
             <p id="public-login-note" class="magic-hint">При сохранении твой логин Яндекса <strong>{{ yandex_login }}</strong> будет виден всем посетителям холста.</p>
           {% endif %}
@@ -120,6 +120,15 @@
       </div>
     </figure>
   </main>
+  {% if signed_in %}
+    <dialog id="word-error" class="word-error" aria-labelledby="word-error-title" aria-describedby="word-error-message">
+      <h2 id="word-error-title">Проверь слово</h2>
+      <p id="word-error-message">Введи одно слово до 24 символов. Пробелы внутри слова и невидимые символы не допускаются.</p>
+      <form method="dialog">
+        <button class="magic-button" autofocus>Исправить</button>
+      </form>
+    </dialog>
+  {% endif %}
   <div id="word-author" class="word-author" popover role="status"></div>
 </body>
 </html>

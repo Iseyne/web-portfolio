@@ -69,6 +69,24 @@
 
 .magic-hint:empty { display: none; }
 
+.word-error {
+  width: min(26rem, calc(100% - 2rem));
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: 0.9rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.word-error::backdrop { background: rgb(0 0 0 / 55%); }
+
+.word-error h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.word-error p { margin: 0.5rem 0 1rem; }
+
 .magic-button {
   display: inline-flex;
   align-items: center;

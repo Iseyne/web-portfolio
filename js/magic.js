@@ -18,6 +18,7 @@ const angleValue = document.querySelector("#angle-value");
 const sizeValue = document.querySelector("#size-value");
 const draftSticker = document.querySelector("#draft");
 const author = document.querySelector("#word-author");
+const wordError = document.querySelector("#word-error");
 const labels = new Map();
 
 let words = [];
@@ -123,6 +124,7 @@ function startEditing() {
   fontSize.value = draft.font_size;
   textColor.value = draft.text_color;
   backgroundColor.value = draft.background_color ?? backgroundColor.defaultValue;
+  text.removeAttribute("aria-invalid");
   save.textContent = savedWord ? "Сохранить изменения" : "Оставить слово";
   cancel.hidden = !savedWord;
   edit.hidden = true;
@@ -189,9 +191,11 @@ if (form) {
     status.textContent = "";
     endEditing();
   });
+  wordError.addEventListener("close", () => text.focus());
+  text.addEventListener("input", () => text.removeAttribute("aria-invalid"));
 
   form.addEventListener("input", () => {
-    draft.text = text.value.trim();
+    draft.text = text.value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, "").normalize("NFC");
     draft.angle = Number(angle.value);
     draft.font_size = Number(fontSize.value);
     draft.text_color = textColor.value;
@@ -241,9 +245,9 @@ if (form) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!draft || saving) return;
-    if (!/^\S{1,24}$/u.test(draft.text)) {
-      status.textContent = "Введи одно слово до 24 символов без пробелов.";
-      text.focus();
+    if (!/^[^\p{White_Space}\p{C}]{1,24}$/u.test(draft.text)) {
+      text.setAttribute("aria-invalid", "true");
+      wordError.showModal();
       return;
     }
 
