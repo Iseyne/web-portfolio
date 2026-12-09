@@ -111,8 +111,8 @@
         <span id="connection">Загружаем слова…</span>
       </figcaption>
       <div class="board" data-words-url="{{ url_for('board.list_words') }}">
-        <img class="board__image" src="{{ url_for('assets', filename='images/word-clearing.webp') }}" width="1536" height="1024"
-             alt="Лесная поляна с домиком, деревянной табличкой, прудом, мостиком и камнями." draggable="false">
+        <img class="board__image" src="{{ url_for('assets', filename='images/word-board-background.jpg') }}" width="640" height="640"
+             alt="Турист с треккинговыми палками у указателя «р. Большой Зеленчук» на фоне гор." draggable="false">
         <div class="board__words"></div>
         {% if signed_in %}
           <span id="draft" class="sticker sticker--draft" tabindex="0" aria-description="Используй стрелки, чтобы переместить слово." hidden></span>
